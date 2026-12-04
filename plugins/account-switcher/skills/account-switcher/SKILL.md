@@ -62,7 +62,7 @@ Os scripts ficam na pasta `scripts/` ao lado deste SKILL.md e são instalados em
 5. O `cc` tira as variáveis `CLAUDE*` herdadas desta sessão (menos `CLAUDE_CONFIG_DIR`); sem isso, a janela nova abriria com "Transcript saving is off" e não apareceria no ListAgents.
 6. O modo automático dela pede a aprovação do usuário na janela dela. Isso é esperado; avise o usuário.
 
-O `contas.json` (nomes das contas em `contas`) e `abrir-conta.ps1 <conta> [pasta] [-Rc | -NoRc] [-- <argumentos do claude...>]` são interface pública, usada por outros plugins (ex.: o hub do foreman). Não mude a forma deles sem manter a antiga; veja "Interface pública" no README.
+O `contas.json` (nomes das contas em `contas`) e `abrir-conta.ps1 <conta> [pasta] [-Rc | -NoRc] [-- <argumentos do claude...>]` são interface pública, usada por outros plugins (ex.: o hub do foreman), assim como o `~/.claude/foreman-abrir.json`. O `setup-contas.ps1` grava esse arquivo, e o `desfazer-contas.ps1` o apaga. Não mude a forma deles sem manter a antiga; veja "Interface pública" no README.
 
 Claude in Chrome não precisa disso: funciona a partir de qualquer conta. O campo `chrome` do `contas.json` só registra em qual conta a extensão está logada (aparece no `cc -l` e no CLAUDE.md).
 

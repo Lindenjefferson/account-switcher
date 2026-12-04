@@ -142,7 +142,7 @@ Os scripts ficam em [`plugins/account-switcher/skills/account-switcher/scripts/`
 
 ## Interface pública (usada por outros plugins)
 
-Outros plugins dependem destas duas coisas, por exemplo o hub do foreman, que abre a sessão de cada projeto numa conta. Mudar qualquer uma delas quebra quem chama. Se precisar mudar, mantenha a forma antiga funcionando e avise antes.
+Outros plugins dependem destas três coisas, por exemplo o hub do foreman, que abre a sessão de cada projeto numa conta. Mudar qualquer uma delas quebra quem chama. Se precisar mudar, mantenha a forma antiga funcionando e avise antes.
 
 1. **`~/.claude-contas/contas.json`**: o mapa `contas`, cujas chaves são os nomes das contas. Se o arquivo existe e tem `abrir-conta.ps1` ao lado, o account-switcher está instalado.
 2. **`abrir-conta.ps1`**, chamado assim:
@@ -155,6 +155,17 @@ Outros plugins dependem destas duas coisas, por exemplo o hub do foreman, que ab
    - `pasta` é opcional e, sem ela, vale a pasta atual. `-Rc` e `-NoRc` viram `--rc` e `--no-rc` do `cc`. Também aceita `-Conta <conta>` e `-Pasta <pasta>` nomeados.
    - O script sai com código 0 quando abre a janela. Sai com 1, e mensagem no stderr, quando a conta não existe no `contas.json`, a pasta não existe ou os argumentos estão errados.
    - A sessão aberta se chama "pasta (conta)", a não ser que `-n` dê outro nome. Ache-a com ListAgents.
+3. **`~/.claude/foreman-abrir.json`**, que o hub do foreman lê para saber como abrir uma sessão numa conta. O `setup-contas.ps1` grava e atualiza o arquivo (também quando uma conta entra ou sai), e o `desfazer-contas.ps1` o apaga:
+
+   ```json
+   {
+     "abrir": "powershell -NoProfile -ExecutionPolicy Bypass -File 'C:/Users/<voce>/.claude-contas/abrir-conta.ps1' {conta} {pasta} -- --permission-mode auto -n {nome}",
+     "contas": ["pessoal", "edevize1"]
+   }
+   ```
+
+   - `abrir` é um comando para `sh -c`, porque o hub roda pelo sh do Git for Windows. O hub troca `{conta}`, `{pasta}` e `{nome}` pelos valores já citados (`shlex.quote`), por isso os marcadores ficam sem aspas.
+   - `contas` traz os nomes do `contas.json`.
 
 ## Testes
 

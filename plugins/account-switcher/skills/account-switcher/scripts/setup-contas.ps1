@@ -23,6 +23,9 @@ foreach ($c in $cfg.Contas) {
 # RC desligado para sessoes abertas sem o cc; status line com conta e uso.
 foreach ($m in @((Set-RcDesligadoCompartilhado), (Register-StatusLine))) { if ($m) { Write-Host $m } }
 
+# Interface com o hub do foreman: como abrir uma sessao numa conta, e quais contas existem.
+Write-Host (Write-ForemanAbrir $cfg)
+
 $bin = Join-Path $Base 'bin'
 $path = [Environment]::GetEnvironmentVariable('Path', 'User')
 if (-not (($path -split ';') -contains $bin)) {
