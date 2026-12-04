@@ -513,3 +513,37 @@ function Remove-BlocoClaudeMd {
 }
 
 function Get-ChaveAppPaths([string]$atalho) { "HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\$atalho.exe" }
+
+# Le os argumentos de abrir-conta.ps1: <conta> [pasta] [-Rc | -NoRc] [-- <argumentos do claude...>].
+# O script nao tem bloco param: com -File, o PowerShell 5.1 nao respeita "--" e leria um "--permission-mode"
+# ou um "-n" como parametro dele. Tudo depois de "--" vai ao cc sem ser interpretado. Devolve Conta, Pasta
+# e ArgsCc (--rc/--no-rc e os argumentos do claude, na ordem em que o cc os espera).
+function Split-ArgsAbrirConta([object[]]$lista, [string]$pastaAtual) {
+    $conta = $null; $pasta = $null; $cc = @(); $claude = @()
+    for ($i = 0; $i -lt $lista.Count; $i++) {
+        $a = "$($lista[$i])"
+        if ($a -eq '--') { $claude = @($lista | Select-Object -Skip ($i + 1) | ForEach-Object { "$_" }); break }
+        switch -Regex ($a) {
+            '^-Rc$'    { $cc += '--rc'; continue }
+            '^-NoRc$'  { $cc += '--no-rc'; continue }
+            '^-Conta$' { $i++; $conta = "$($lista[$i])"; continue }
+            '^-Pasta$' { $i++; $pasta = "$($lista[$i])"; continue }
+            '^-'       { throw "Opcao desconhecida: $a. Argumentos do claude vao depois de --: abrir-conta.ps1 <conta> [pasta] [-Rc | -NoRc] -- $a ..." }
+            default {
+                if ($null -eq $conta) { $conta = $a }
+                elseif ($null -eq $pasta) { $pasta = $a }
+                else { throw "Argumento a mais: $a. Argumentos do claude vao depois de --." }
+            }
+        }
+    }
+    if (-not $conta) { throw 'Falta a conta: abrir-conta.ps1 <conta> [pasta] [-Rc | -NoRc] [-- <argumentos do claude...>]' }
+    if (-not $pasta) { $pasta = $pastaAtual }
+    [pscustomobject]@{ Conta = $conta; Pasta = $pasta; ArgsCc = @($cc + $claude) }
+}
+
+# Um argumento pronto para uma linha de comando do Windows (regras do CommandLineToArgvW): aspas em volta
+# quando ha espaco ou aspas, aspas internas escapadas e barras antes delas dobradas.
+function ConvertTo-ArgLinha([string]$a) {
+    if ($a -and $a -notmatch '[\s"]') { return $a }
+    '"' + (($a -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
+}
