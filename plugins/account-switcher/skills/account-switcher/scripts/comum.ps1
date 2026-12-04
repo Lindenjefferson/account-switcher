@@ -547,3 +547,25 @@ function ConvertTo-ArgLinha([string]$a) {
     if ($a -and $a -notmatch '[\s"]') { return $a }
     '"' + (($a -replace '(\\*)"', '$1$1\"') -replace '(\\+)$', '$1$1') + '"'
 }
+
+# Um argumento citado para sh (aspas simples; uma aspa simples interna vira '\'').
+function ConvertTo-ArgSh([string]$a) { "'" + ($a -replace "'", "'\''") + "'" }
+
+# ~/.claude/foreman-abrir.json: interface com o hub do foreman, que o le para abrir a sessao de um
+# projeto numa conta. "abrir" e um comando para sh -c (o hub roda pelo sh do Git for Windows) com os
+# marcadores {conta}, {pasta} e {nome}, que o hub substitui ja citados; "contas" sao os nomes aceitos.
+$Script:ArquivoForeman = Join-Path $Mestre 'foreman-abrir.json'
+
+function Write-ForemanAbrir($cfg) {
+    $abrir = ConvertTo-ArgSh ((Join-Path $Base 'abrir-conta.ps1') -replace '\\', '/')
+    $dados = [ordered]@{
+        abrir  = "powershell -NoProfile -ExecutionPolicy Bypass -File $abrir {conta} {pasta} -- --permission-mode auto -n {nome}"
+        contas = @($cfg.Contas.Nome)
+    }
+    Write-TextoSemBom $ArquivoForeman (([pscustomobject]$dados) | ConvertTo-Json -Depth 5)
+    "foreman: $ArquivoForeman atualizado ($($dados.contas -join ', '))"
+}
+
+function Remove-ForemanAbrir {
+    if (Test-Path -LiteralPath $ArquivoForeman) { Remove-Item -LiteralPath $ArquivoForeman -Force; "foreman: $ArquivoForeman removido" }
+}

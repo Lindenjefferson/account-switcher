@@ -32,5 +32,8 @@ Write-Host 'CLAUDE.md: bloco de contas removido'
 $m = Unregister-StatusLine
 if ($m) { Write-Host $m }
 
+$m = Remove-ForemanAbrir
+if ($m) { Write-Host $m }
+
 $cc = Join-Path $Base 'cc.ps1'
 if (Test-Path $cc) { Rename-Item $cc 'cc.ps1.desativado' -Force; Write-Host 'cc desativado (cc.ps1.desativado); instalar.ps1 reativa' }
