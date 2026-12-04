@@ -132,13 +132,29 @@ O `setup-contas.ps1` confere que `padrao`, `publicar` e `chrome` apontam para co
 | `desfazer-contas.ps1` | Remove links, PATH, atalho e o bloco do `CLAUDE.md` |
 | `cc.ps1` e `bin/cc.cmd` | O comando `cc` |
 | `statusline.ps1` | A status line com conta e uso |
-| `abrir-conta.ps1` | Abre uma aba do Windows Terminal (ou uma janela) em outra conta |
+| `abrir-conta.ps1` | Abre uma aba do Windows Terminal (ou uma janela) em outra conta. Interface pública, veja abaixo |
 | `explorer/` | O atalho da barra de endereço do Explorer |
 | `modelo-CLAUDE.md` | Modelo do bloco de regras do `~/.claude/CLAUDE.md` |
 | `contas.exemplo.json` | Exemplo de configuração |
 | `rc/ligado.json` e `rc/desligado.json` | Os dois `--settings` que o `cc` passa ao Claude para ligar ou desligar o Remote Control da sessão. Não estão no repositório: o `cc` os cria em `~/.claude-contas/rc` na primeira vez que precisa |
 
 Os scripts ficam em [`plugins/account-switcher/skills/account-switcher/scripts/`](plugins/account-switcher/skills/account-switcher/scripts) e são copiados para `~/.claude-contas` na instalação.
+
+## Interface pública (usada por outros plugins)
+
+Outros plugins dependem destas duas coisas, por exemplo o hub do foreman, que abre a sessão de cada projeto numa conta. Mudar qualquer uma delas quebra quem chama. Se precisar mudar, mantenha a forma antiga funcionando e avise antes.
+
+1. **`~/.claude-contas/contas.json`**: o mapa `contas`, cujas chaves são os nomes das contas. Se o arquivo existe e tem `abrir-conta.ps1` ao lado, o account-switcher está instalado.
+2. **`abrir-conta.ps1`**, chamado assim:
+
+   ```
+   powershell -NoProfile -ExecutionPolicy Bypass -File ~/.claude-contas/abrir-conta.ps1 <conta> [pasta] [-Rc | -NoRc] [-- <argumentos do claude...>]
+   ```
+
+   - O que vem depois de `--` vai ao `claude` como está, por exemplo `-- --permission-mode auto -n "meu projeto"`. O `--` é obrigatório antes desses argumentos. Sem ele, o script recusa a opção desconhecida, para um `-n` solto não virar outra coisa.
+   - `pasta` é opcional e, sem ela, vale a pasta atual. `-Rc` e `-NoRc` viram `--rc` e `--no-rc` do `cc`. Também aceita `-Conta <conta>` e `-Pasta <pasta>` nomeados.
+   - O script sai com código 0 quando abre a janela. Sai com 1, e mensagem no stderr, quando a conta não existe no `contas.json`, a pasta não existe ou os argumentos estão errados.
+   - A sessão aberta se chama "pasta (conta)", a não ser que `-n` dê outro nome. Ache-a com ListAgents.
 
 ## Testes
 
